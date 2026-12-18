@@ -14,14 +14,7 @@
         <span class="brand-columns">&#127963;</span>
         <span class="brand-text">THE PARTHENON</span>
       </button>
-      <nav class="topnav">
-        <button class="navbtn" data-nav="hub">Agora</button>
-        <button class="navbtn" data-nav="plinko">Plinko</button>
-        <button class="navbtn" data-nav="tents">Gambling Tents</button>
-        <button class="navbtn" data-nav="shop">Shop</button>
-        <button class="navbtn" data-nav="market">Market</button>
-        <button class="navbtn" data-nav="quests">Quests</button>
-      </nav>
+      <nav class="topnav"><!-- buttons are built from registered screens and activities (core/boot.js) --></nav>
       <div class="topstats">
         <button class="stat-pill level-pill" data-nav="profile" title="Level"><span class="lvl-label">LV</span> <span data-level>1</span><span class="xpbar"><span data-xpbar></span></span></button>
         <div class="stat-pill balance-pill" title="Drachma (fake currency)"><span class="coin-slot"></span><span data-balance>0</span></div>
@@ -35,10 +28,35 @@
   <div id="modal-root"></div>
   <div id="toasts" aria-live="polite"></div>
 
-  <script src="js/state.js"></script>
-  <script src="js/art.js"></script>
-  <script src="js/hub.js"></script>
-  <script src="js/plinko.js"></script>
-  <script src="js/app.js"></script>
+  <!-- Load order matters: data, then core registry + state, then art, then every module
+       (each registers itself), then the app shell, and core/boot.js last.
+       Plain script tags (no ES modules) so the game runs straight from file://.
+       To add a game, screen or activity, add its <script> here. See CONTRIBUTING.md. -->
+  <script src="data/items.js"></script>
+  <script src="data/npcs.js"></script>
+  <script src="data/quests.js"></script>
+  <script src="data/exploring.js"></script>
+  <script src="data/plinko.js"></script>
+  <script src="data/activities.js"></script>
+
+  <script src="core/registry.js"></script>
+  <script src="core/state.js"></script>
+  <script src="art/art.js"></script>
+  <script src="hub/scene.js"></script>
+
+  <script src="hub/hub.js"></script>
+  <script src="games/tents.js"></script>
+  <script src="games/plinko/plinko.js"></script>
+  <script src="activities/daily.js"></script>
+  <script src="activities/quests.js"></script>
+  <script src="activities/oracle-stones.js"></script>
+  <script src="activities/lyre.js"></script>
+  <script src="activities/exploring.js"></script>
+  <script src="shop/shop.js"></script>
+  <script src="profile/profile.js"></script>
+  <script src="market/market.js"></script>
+
+  <script src="core/app.js"></script>
+  <script src="core/boot.js"></script>
 </body>
 </html>

@@ -48,25 +48,36 @@ The landing slot follows a binomial distribution: each of the 12 peg rows sends 
 
 Every risk level returns less than 100% on average, so Plinko slowly removes drachma from the economy.
 
-How a drop works: `GameState.plinkoDrop()` decides the left/right result for each row and settles the bet and payout immediately. The canvas animation then replays exactly that path, with gravity, arcs off the pegs and a bounce in the slot. What you see always matches what was paid.
+How a drop works: `GameState.plinkoDrop()` (in `core/state.js`, using the tables in `data/plinko.js`) decides the left/right result for each row and settles the bet and payout immediately. The canvas animation then replays exactly that path, with gravity, arcs off the pegs and a bounce in the slot. What you see always matches what was paid.
 
 ## What's simulated (and how to move it online)
 
-- **All balances, items, listings and trades go through one module, `js/state.js` (`window.GameState`).** The UI never changes money or items directly. To go online, swap the bodies of the GameState methods for server calls. The server must own balances, decide Plinko outcomes, and validate prices and trades. The UI can keep calling the same methods.
-- **Other players are simulated locally.** Demosthenes, Calliope, Ariadne, Leonidas and Socrates are NPCs. Over time (about every 20 seconds while the game is open, and for time spent away) they restock stalls, buy your listings (more readily when priced at or below the item's value), and send trade offers. This runs in `marketTick()` in `state.js`.
-- **Saves are local only** (`localStorage`). Nothing is shared between browsers or devices.
+- **All balances, items, listings and trades go through the core, `core/state.js` (`window.GameState`).** Screens and games never change money or items directly; they call core actions such as `plinkoDrop`, `buyFromShop`, `equip` or `claimDaily`, which check and apply the request. To go online, swap the bodies of those actions for server calls. The server must own balances, decide Plinko outcomes, and validate prices and trades. The screens can keep calling the same actions.
+- **Other players are simulated locally.** Demosthenes, Calliope, Ariadne, Leonidas and Socrates are NPCs defined in `data/npcs.js`. Over time (about every 20 seconds while the game is open, and for time spent away) they restock stalls, buy your listings (more readily when priced at or below the item's value), and send trade offers. This runs in `marketTick()` in `core/state.js`.
+- **Saves are local only** (`localStorage`). Nothing is shared between browsers or devices. Saves from the earlier version load unchanged.
 - Daily limits and streaks use the local clock, so changing the system date can bypass them. A server clock would fix that.
 
 ## Files
 
 ```
-index.html        page shell
-css/style.css     styling
-js/state.js       GameState: economy, inventory, Plinko outcomes, persistence
-js/art.js         SVG citizens, item icons, coins
-js/hub.js         SVG hub map
-js/plinko.js      Plinko board, animation, betting UI
-js/app.js         screens, modals, side activities, market UI
-assets/           bundled fonts (Lilita One, Nunito), so it works offline
-screenshots/      captures from a headless Chrome playthrough
+index.html          page shell and script list
+CONTRIBUTING.md     guide for developers: layout, core actions, registration, how to add things
+core/registry.js    registration of screens, games, activities and hub hotspots
+core/state.js       GameState: player, economy, inventory, cosmetics, quests, market rules, saving
+core/app.js         app shell: top bar, navigation, modals, toasts, sound
+core/boot.js        starts the app (loaded last)
+data/               items and prices, NPCs and starting stalls, quests, exploring spots, Plinko tables, activity limits
+art/art.js          character art (assets/chars/) with layered attire, item icons, coins
+hub/scene.js        SVG hub map
+hub/hub.js          hub screen, hotspots and hub layers
+games/tents.js      Gambling Tents lobby
+games/plinko/       Plinko board, animation, betting UI
+activities/         daily gift, Oracle Stones, Lyre of Apollo, quests, exploring
+shop/               Zeus's Zany Accessories
+profile/            Player Account
+market/             Agora Market
+server/             placeholder for the future online server
+css/style.css       styling
+assets/             fonts and character images (assets/chars/)
+screenshots*/       captures from earlier headless Chrome playthroughs
 ```
